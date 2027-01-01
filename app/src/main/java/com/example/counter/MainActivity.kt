@@ -6,16 +6,22 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.counter.R
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,7 +49,6 @@ fun CounterScreen() {
         prefs.edit().putInt("count", value).apply()
     }
 
-    // 滑块动画值
     var sliderTarget by remember { mutableStateOf(0f) }
     val animatedSlider by animateFloatAsState(
         targetValue = sliderTarget,
@@ -58,17 +63,27 @@ fun CounterScreen() {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(24.dp),
+                .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // 顶部标题
+            // 封面图片
+            Image(
+                painter = painterResource(id = R.drawable.cover),
+                contentDescription = "封面",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp)
+                    .clip(RoundedCornerShape(16.dp))
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
             Text(
                 text = "您今年已起飞",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Medium
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
 
             // 数字显示区域
             Box(
@@ -84,7 +99,6 @@ fun CounterScreen() {
                 )
             }
 
-            // 加一 / 减一 按钮
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -114,9 +128,8 @@ fun CounterScreen() {
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            // 底部滑动归零（带动画）
             Text("向右滑动以归零", fontSize = 14.sp)
             Slider(
                 value = animatedSlider,
@@ -133,7 +146,6 @@ fun CounterScreen() {
             )
         }
 
-        // 处理负数提示
         LaunchedEffect(showToast) {
             if (showToast) {
                 snackbarHostState.showSnackbar("起飞次数不能为负数")
@@ -142,7 +154,6 @@ fun CounterScreen() {
         }
     }
 
-    // 归零确认弹窗
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
