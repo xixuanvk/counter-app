@@ -49,7 +49,6 @@ fun CounterScreen() {
         prefs.edit().putInt("count", value).apply()
     }
 
-    // 滑块动画：跟手 + 松手回弹
     val sliderAnim = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
 
@@ -98,16 +97,7 @@ fun CounterScreen() {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Button(
-                    onClick = {
-                        count += 1
-                        save(count)
-                    },
-                    modifier = Modifier.weight(1f).height(64.dp)
-                ) {
-                    Text("+1", fontSize = 24.sp)
-                }
-
+                // 左边现在是 -1
                 Button(
                     onClick = {
                         if (count <= 0) {
@@ -121,13 +111,23 @@ fun CounterScreen() {
                 ) {
                     Text("-1", fontSize = 24.sp)
                 }
+
+                // 右边现在是 +1
+                Button(
+                    onClick = {
+                        count += 1
+                        save(count)
+                    },
+                    modifier = Modifier.weight(1f).height(64.dp)
+                ) {
+                    Text("+1", fontSize = 24.sp)
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
             Text("向右滑动以归零", fontSize = 14.sp)
 
-            // 滑块长度减半：用 Box 包一层居中
             Box(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center
@@ -154,7 +154,7 @@ fun CounterScreen() {
                         }
                     },
                     valueRange = 0f..1f,
-                    modifier = Modifier.fillMaxWidth(0.5f) // 长度减半
+                    modifier = Modifier.fillMaxWidth(0.5f)
                 )
             }
         }
